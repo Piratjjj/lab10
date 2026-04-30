@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameRating - Професійні огляди ігор</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- CSS --- */
+        :root {
+            --primary: #6366f1;
+            --secondary: #0ea5e9;
+            --accent: #f59e0b;
+            --bg-dark: #0b0f19;
+            --bg-card: #151b2b;
+            --bg-header: rgba(11, 15, 25, 0.95);
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border: rgba(255,255,255,0.08);
+            --shadow: 0 10px 30px rgba(0,0,0,0.4);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: var(--bg-header);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(10px);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        .nav-links a {
+            color: var(--text-main);
+            text-decoration: none;
+            transition: var(--transition);
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--secondary);
+        }
+
+        .mobile-menu {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        /* Pages container */
+        .page {
+            display: none;
+            min-height: 100vh;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* Hero Slider */
+        .hero-slider {
+            margin-top: 70px;
+            position: relative;
+            height: 550px;
+            overflow: hidden;
+            background: #111827;
+        }
+
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-size: cover;
+            background-position: center;
+            background-color: #111827;
+        }
+
+        .slide.active {
+            opacity: 1;
+        }
+
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(11,15,25,0.9) 0%, rgba(21,27,43,0.8) 100%);
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 850px;
+            padding: 2rem;
+        }
+
+        .slide-content h2 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+
+        .slide-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            color: var(--text-muted);
+        }
+
+        .slider-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 2;
+        }
+
+        .slider-dot {
+            width: 12px; height: 12px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slider-dot.active {
+            background: var(--primary);
+            transform: scale(1.2);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 5%;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            margin-bottom: 2.5rem;
+            text-align: center;
+            color: #fff;
+        }
+
+        /* Game Cards Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .game-photo {
+            width: 100%; height: 240px;
+            background: #1e293b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-photo img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .game-photo img.loaded { display: block; }
+
+        .photo-placeholder {
+            text-align: center;
+            color: #475569;
+            pointer-events: none;
+        }
+
+        .photo-placeholder i {
+            font-size: 3.5rem;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        .photo-placeholder span { display: block; font-size: 0.85rem; color: #64748b; }
+
+        .game-info { padding: 1.5rem; }
+
+        .game-title { font-size: 1.4rem; margin-bottom: 0.6rem; color: #fff; font-weight: 600; }
+
+        .game-meta { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem; color: var(--text-muted); }
+        .game-meta i { color: var(--primary); }
+
+        .game-description { color: var(--text-muted); margin-bottom: 1.2rem; line-height: 1.5; }
+
+        .rating { display: flex; align-items: center; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .rating-score { font-size: 1.8rem; font-weight: 800; color: var(--accent); }
+        .rating-stars { color: var(--accent); }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.8rem 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white; text-decoration: none; border-radius: 10px;
+            transition: var(--transition); border: none; cursor: pointer;
+            font-size: 0.95rem; font-weight: 500; margin-top: 1rem;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4); }
+
+        .btn-small { padding: 0.5rem 1rem; font-size: 0.85rem; }
+        .btn-danger { background: #ef4444; }
+        .btn-danger:hover { background: #dc2626; }
+
+        /* Gallery */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem; margin-top: 2rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 12px;
+            aspect-ratio: 16/9;
+            cursor: pointer;
+            background: #1e293b;
+            border: 1px solid var(--border);
+        }
+
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: none; transition: transform 0.4s; }
+        .gallery-item img.loaded { display: block; }
+
+        .gallery-placeholder {
+            width: 100%; height: 100%;
+            display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0.8rem;
+            color: #64748b;
+        }
+        .gallery-placeholder i { font-size: 2.5rem; color: #475569; }
+
+        .gallery-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(99, 102, 241, 0.6);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(2px);
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        /* Calendar */
+        .calendar-widget {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 3rem;
+            border: 1px solid var(--border);
+        }
+
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; color: #fff; }
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; text-align: center; }
+        .calendar-day-name { font-weight: 600; color: var(--text-muted); padding: 0.5rem; font-size: 0.8rem; text-transform: uppercase; }
+        .calendar-day { padding: 0.8rem; border-radius: 8px; background: rgba(255,255,255,0.03); cursor: pointer; transition: var(--transition); }
+        .calendar-day:hover { background: rgba(99, 102, 241, 0.2); }
+        .calendar-day.active { background: var(--primary); color: #fff; font-weight: 600; }
+
+        /* Features */
+        .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin: 4rem 0; }
+        .feature-card { background: var(--bg-card); padding: 2rem; border-radius: 16px; text-align: center; transition: var(--transition); border: 1px solid var(--border); }
+        .feature-card:hover { transform: translateY(-3px); border-color: rgba(99, 102, 241, 0.3); }
+        .feature-icon { font-size: 2.5rem; color: var(--secondary); margin-bottom: 1rem; }
+
+        /* Admin Panel */
+        .admin-container { display: grid; grid-template-columns: 260px 1fr; gap: 2rem; padding: 2rem; max-width: 1600px; margin: 0 auto; }
+        .admin-sidebar { background: var(--bg-card); border-radius: 16px; padding: 1.5rem; height: fit-content; border: 1px solid var(--border); }
+        .admin-menu { list-style: none; }
+        .admin-menu li { margin-bottom: 0.5rem; }
+        .admin-menu a { color: var(--text-main); text-decoration: none; display: flex; align-items: center; gap: 0.8rem; padding: 0.9rem 1rem; border-radius: 10px; transition: var(--transition); }
+        .admin-menu a:hover { background: rgba(99, 102, 241, 0.15); color: var(--secondary); }
+        .admin-content { background: var(--bg-card); border-radius: 16px; padding: 2rem; border: 1px solid var(--border); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: rgba(255,255,255,0.03); padding: 1.5rem; border-radius: 12px; text-align: center; border: 1px solid var(--border); }
+        .stat-number { font-size: 2.2rem; color: var(--secondary); font-weight: 700; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: rgba(255,255,255,0.03); color: var(--text-main); font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: var(--primary); }
+
+        /* Footer */
+        footer { background: #07090f; padding: 4rem 5% 2rem; margin-top: 5rem; border-top: 1px solid var(--border); }
+        .footer-content { max-width: 1400px; margin: 0 auto; text-align: center; }
+        .social-links { display: flex; justify-content: center; gap: 1.5rem; margin: 2rem 0; }
+        .social-links a { color: var(--text-muted); font-size: 1.4rem; transition: var(--transition); }
+        .social-links a:hover { color: var(--primary); transform: translateY(-3px); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu { display: block; }
+            .slide-content h2 { font-size: 2rem; }
+            .games-grid { grid-template-columns: 1fr; }
+            .admin-container { grid-template-columns: 1fr; }
+        }
+
+        .animate { animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="logo" onclick="showPage('home')">
+                <i class="fas fa-gamepad"></i> GAMERATING
+            </a>
+            <ul class="nav-links">
+                <li><a onclick="showPage('reviews')"><i class="fas fa-star"></i> Огляди</a></li>
+                <li><a onclick="showPage('ratings')"><i class="fas fa-trophy"></i> Рейтинги</a></li>
+                <li><a onclick="showPage('news')"><i class="fas fa-newspaper"></i> Новини</a></li>
+                <li><a onclick="showPage('about')"><i class="fas fa-info-circle"></i> Про нас</a></li>
+                <li><a onclick="showPage('admin')"><i class="fas fa-cog"></i> Адмін</a></li>
+            </ul>
+            <div class="mobile-menu" onclick="document.querySelector('.nav-links').classList.toggle('active')"><i class="fas fa-bars"></i></div>
+        </nav>
+    </header>
+
+    <div id="home-page" class="page active">
+        <section class="hero-slider">
+            <div class="slide active">
+                <div class="slide-content">
+                    <h2>S.T.A.L.K.E.R. 2</h2>
+                    <p>Повернення у Зону. Атмосферне продовження з неймовірною графікою та механіками виживання.</p>
+                    <a onclick="showPage('reviews')" class="btn">Читати огляд <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Devil May Cry 5</h2>
+                    <p>Стильний екшен від Capcom. Неймовірні комбо, епічні боси та легендарний саундтрек.</p>
+                    <a onclick="showPage('reviews')" class="btn">Читати огляд <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="slide">
+                <div class="slide-content">
+                    <h2>Metal Gear Solid V</h2>
+                    <p>Шедевр від Хідео Кодзіми. Тактичний шпигунський екшен з відкритим світом.</p>
+                    <a onclick="showPage('reviews')" class="btn">Читати огляд <i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="slider-controls">
+                <span class="slider-dot active" onclick="changeSlide(0)"></span>
+                <span class="slider-dot" onclick="changeSlide(1)"></span>
+                <span class="slider-dot" onclick="changeSlide(2)"></span>
+            </div>
+        </section>
+
+        <section class="container">
+            <h2 class="section-title">Останні огляди</h2>
+            <div class="games-grid">
+                <article class="game-card animate">
+                    <div class="game-photo">
+                        <img src="S.T.A.L.K.E.R.2.jpg" alt="" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';" onerror="this.style.display='none';">
+                    </div>
+                    <div class="game-info">
+                        <h3 class="game-title">S.T.A.L.K.E.R. 2</h3>
+                        <div class="game-meta"><span><i class="fas fa-calendar"></i> 2024</span><span><i class="fas fa-desktop"></i> PC, Xbox</span><span><i class="fas fa-tag"></i> Survival</span></div>
+                        <p class="game-description">Довгоочікуване продовження культової серії. Нова графіка, фізика та механіки виживання.</p>
+                        <div class="rating"><span class="rating-score">9.5/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div>
+                        <a onclick="showPage('reviews')" class="btn">Детальніше</a>
+                    </div>
+                </article>
+
+                <article class="game-card animate">
+                    <div class="game-photo">
+                        <img src="DMC.jpg" alt="Devil May Cry 5" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';" onerror="this.style.display='none';">
+                    </div>
+                    <div class="game-info">
+                        <h3 class="game-title">Devil May Cry 5</h3>
+                        <div class="game-meta"><span><i class="fas fa-calendar"></i> 2019</span><span><i class="fas fa-desktop"></i> PC, PS, Xbox</span><span><i class="fas fa-tag"></i> Action</span></div>
+                        <p class="game-description">Стильний hack-and-slash з неймовірною бойовою системою.</p>
+                        <div class="rating"><span class="rating-score">9.3/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div></div>
+                        <a onclick="showPage('reviews')" class="btn">Детальніше</a>
+                    </div>
+                </article>
+
+                <article class="game-card animate">
+                    <div class="game-photo">
+                        <img src="MGSV.jpg" alt="MGS V" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';" onerror="this.style.display='none';">
+                        
+                    </div>
+                    <div class="game-info">
+                        <h3 class="game-title">Metal Gear Solid V</h3>
+                        <div class="game-meta"><span><i class="fas fa-calendar"></i> 2015</span><span><i class="fas fa-desktop"></i> PC, PS, Xbox</span><span><i class="fas fa-tag"></i> Stealth</span></div>
+                        <p class="game-description">Тактичний шпигунський екшен з відкритим світом.</p>
+                        <div class="rating"><span class="rating-score">9.6/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div>
+                        <a onclick="showPage('reviews')" class="btn">Детальніше</a>
+                    </div>
+                </article>
+
+                <article class="game-card animate">
+                    <div class="game-photo">
+                        <img src="FC3.jpeg" alt="Far Cry 3" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';" onerror="this.style.display='none';">
+                    </div>
+                    <div class="game-info">
+                        <h3 class="game-title">Far Cry 3</h3>
+                        <div class="game-meta"><span><i class="fas fa-calendar"></i> 2012</span><span><i class="fas fa-desktop"></i> PC, PS, Xbox</span><span><i class="fas fa-tag"></i> FPS</span></div>
+                        <p class="game-description">Тропічний острів, пірати та легендарний лиходій.</p>
+                        <div class="rating"><span class="rating-score">9.0/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></div></div>
+                        <a onclick="showPage('reviews')" class="btn">Детальніше</a>
+                    </div>
+                </article>
+
+                <article class="game-card animate">
+                    <div class="game-photo">
+                        <img src="Dayz.avif" alt="DayZ" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';" onerror="this.style.display='none';">
+                    </div>
+                    <div class="game-info">
+                        <h3 class="game-title">DayZ</h3>
+                        <div class="game-meta"><span><i class="fas fa-calendar"></i> 2019</span><span><i class="fas fa-desktop"></i> PC, PS</span><span><i class="fas fa-tag"></i> Survival</span></div>
+                        <p class="game-description">Постапокаліптичний світ, мотоцикли та зомбі.</p>
+                        <div class="rating"><span class="rating-score">8.5/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></div></div>
+                        <a onclick="showPage('reviews')" class="btn">Детальніше</a>
+                    </div>
+                </article>
+
+                <article class="game-card animate">
+                    <div class="game-photo">
+                        <img src="BGIII.png" alt="Baldur's Gate 3" onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';" onerror="this.style.display='none';">
+                    </div>
+                    <div class="game-info">
+                        <h3 class="game-title">Baldur's Gate 3</h3>
+                        <div class="game-meta"><span><i class="fas fa-calendar"></i> 2023</span><span><i class="fas fa-desktop"></i> PC, PS5</span><span><i class="fas fa-tag"></i> RPG</span></div>
+                        <p class="game-description">Шедевр від Larian Studios з глибоким сюжетом.</p>
+                        <div class="rating"><span class="rating-score">9.8/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div>
+                        <a onclick="showPage('reviews')" class="btn">Детальніше</a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="container">
+            <h2 class="section-title">Чому обирають нас</h2>
+            <div class="features">
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-bolt"></i></div><h3>Швидкі огляди</h3><p>Публікуємо матеріали одразу після релізу.</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-users"></i></div><h3>Експертна команда</h3><p>Професійні геймери та журналісти.</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-video"></i></div><h3>Відео-огляди</h3><p>Геймплейні ролики та детальний розбір.</p></div>
+                <div class="feature-card"><div class="feature-icon"><i class="fas fa-comments"></i></div><h3>Активна спільнота</h3><p>Обговорюйте ігри з іншими гравцями.</p></div>
+            </div>
+        </section>
+    </div>
+
+    <div id="reviews-page" class="page">
+        <div class="container" style="padding-top: 100px;">
+            <h2 class="section-title">Усі огляди</h2>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-bottom: 2rem;">
+                <button class="btn">Всі</button>
+                <button class="btn">Action</button>
+                <button class="btn">RPG</button>
+                <button class="btn">Survival</button>
+            </div>
+            <div class="games-grid">
+                <article class="game-card animate">
+                    <div class="game-photo"><img src="S.T.A.L.K.E.R.2.jpg" alt="STALKER 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-placeholder" style="display:none;"><i class="fas fa-image"></i><span>S.T.A.L.K.E.R. 2</span></div></div>
+                    <div class="game-info"><h3 class="game-title">S.T.A.L.K.E.R. 2</h3><p class="game-description">Довгоочікуване продовження.</p><div class="rating"><span class="rating-score">9.5/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div></div></div>
+                </article>
+                <article class="game-card animate">
+                    <div class="game-photo"><img src="DMC.jpg" alt="DMC 5" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-placeholder" style="display:none;"><i class="fas fa-image"></i><span>Devil May Cry 5</span></div></div>
+                    <div class="game-info"><h3 class="game-title">Devil May Cry 5</h3><p class="game-description">Стильний екшен.</p><div class="rating"><span class="rating-score">9.3/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div></div></div>
+                </article>
+                <article class="game-card animate">
+                    <div class="game-photo"><img src="FC3.jpeg" alt="Far Cry 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><div class="photo-placeholder" style="display:none;"><i class="fas fa-image"></i><span>Far Cry 3</span></div></div>
+                    <div class="game-info"><h3 class="game-title">Far Cry 3</h3><p class="game-description">Тропічний острів.</p><div class="rating"><span class="rating-score">9.0/10</span><div class="rating-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></div></div></div>
+                </article>
+            </div>
+        </div>
+    </div>
+    <div id="ratings-page" class="page">
+        <div class="container" style="padding-top: 100px;">
+            <h2 class="section-title">Рейтинг ігор</h2>
+            <div style="background: var(--bg-card); padding: 2rem; border-radius: 16px; border: 1px solid var(--border);">
+                <div style="border-left: 4px solid #ffd700; padding: 1rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between;"><span class="reviewer-name" style="color: var(--accent); font-weight: bold; font-size: 1.2rem;">#1 Baldur's Gate 3</span><span class="rating-score">9.8/10</span></div>
+                    <p style="color: var(--text-muted); margin: 0.5rem 0;">Найкраща RPG року.</p>
+                    <div class="rating-bar"><div class="rating-fill" style="width: 98%"></div></div>
+                </div>
+                <div style="border-left: 4px solid #c0c0c0; padding: 1rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between;"><span class="reviewer-name" style="color: var(--text-main); font-weight: bold; font-size: 1.2rem;">#2 Metal Gear Solid V</span><span class="rating-score">9.6/10</span></div>
+                    <p style="color: var(--text-muted); margin: 0.5rem 0;">Тактичний шедевр.</p>
+                    <div class="rating-bar"><div class="rating-fill" style="width: 96%"></div></div>
+                </div>
+                <div style="border-left: 4px solid #cd7f32; padding: 1rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between;"><span class="reviewer-name" style="color: var(--text-main); font-weight: bold; font-size: 1.2rem;">#3 S.T.A.L.K.E.R. 2</span><span class="rating-score">9.5/10</span></div>
+                    <p style="color: var(--text-muted); margin: 0.5rem 0;">Атмосферне виживання.</p>
+                    <div class="rating-bar"><div class="rating-fill" style="width: 95%"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="news-page" class="page">
+        <div class="container" style="padding-top: 100px;">
+            <h2 class="section-title">Новини</h2>
+            <div class="games-grid">
+                <article class="game-card"><div class="game-info"><h3 class="game-title">S.T.A.L.K.E.R. 2 оновлено</h3><div class="game-meta"><span><i class="fas fa-calendar"></i> 2024</span></div><p class="game-description">Великий патч виправив помилки.</p><a onclick="showPage('home')" class="btn">Читати</a></div></article>
+                <article class="game-card"><div class="game-info"><h3 class="game-title">Анансовали розроботку Atomic heart</h3><div class="game-meta"><span><i class="fas fa-calendar"></i> 2025</span></div><p class="game-description">Mundfish  анонсували нову частину.</p><a onclick="showPage('home')" class="btn">Читати</a></div></article>
+                <article class="game-card"><div class="game-info"><h3 class="game-title">Анансували Ремейк Assassin’s Creed® IV </h3><div class="game-meta"><span><i class="fas fa-calendar"></i> 2026</span></div><p class="game-description">Новий відкритий світ від Ubisoft.</p><a onclick="showPage('home')" class="btn">Читати</a></div></article>
+            </div>
+            <div class="calendar-widget">
+                <div class="calendar-header">
+                    <button class="btn btn-small" onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button>
+                    <h3 id="current-month"></h3>
+                    <button class="btn btn-small" onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="calendar-grid" id="calendar"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="about-page" class="page">
+        <div class="container" style="padding-top: 100px;">
+            <h2 class="section-title">Про нас</h2>
+            <div style="background: var(--bg-card); padding: 3rem; border-radius: 16px; border: 1px solid var(--border);">
+                <h3 style="color: var(--secondary); margin-bottom: 1rem;">GameRating</h3>
+                <p style="color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.8;">
+                  Я студет коледжу, який створив цей сайт для практики та розвитку своїх навичок у веб-розробці. Моя мета - надати геймерам якісний контент та об'єктивні огляди ігор.
+                
+                </p>
+                <ul style="list-style: none; margin-bottom: 2rem; color: var(--text-muted);">
+                    <li style="margin-bottom: 0.5rem;"><i class="fas fa-check" style="color: var(--secondary); margin-right: 10px;"></i> Об'єктивні оцінки</li>
+                    <li style="margin-bottom: 0.5rem;"><i class="fas fa-check" style="color: var(--secondary); margin-right: 10px;"></i> Глибокий аналіз</li>
+                </ul>
+                <p style="color: var(--text-muted);"><i class="fas fa-envelope" style="margin-right: 10px; color: var(--primary);"></i> info@gamerating.ua</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-page" class="page">
+        <div class="admin-container" style="padding-top: 100px;">
+            <aside class="admin-sidebar">
+                <ul class="admin-menu">
+                    <li><a onclick="showAdminSection('dashboard')"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a onclick="showAdminSection('games')"><i class="fas fa-gamepad"></i> Ігри</a></li>
+                    <li><a onclick="showPage('home')"><i class="fas fa-arrow-left"></i> На сайт</a></li>
+                </ul>
+            </aside>
+            <main class="admin-content">
+                <div id="admin-dashboard">
+                    <h2 style="margin-bottom: 2rem; color: var(--secondary);">Статистика</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-number">247</div><div>Оглядів</div></div>
+                        <div class="stat-card"><div class="stat-number">1.5K</div><div>Ігор</div></div>
+                        <div class="stat-card"><div class="stat-number">8.9K</div><div>Користувачів</div></div>
+                    </div>
+                    <form onsubmit="addGame(event)">
+                        <div class="form-group"><label>Назва</label><input type="text" required></div>
+                        <div class="form-group"><label>Оцінка</label><input type="number" step="0.1" required></div>
+                        <div class="form-group"><label>Опис</label><textarea rows="4"></textarea></div>
+                        <button type="submit" class="btn">Додати гру</button>
+                    </form>
+                </div>
+                <div id="admin-games" style="display:none;">
+                    <h2 style="margin-bottom: 2rem; color: var(--secondary);">Управління іграми</h2>
+                    <table style="width:100%; text-align: left; border-collapse: collapse;">
+                        <thead><tr style="background: rgba(255,255,255,0.05);"><th style="padding:1rem;">ID</th><th style="padding:1rem;">Назва</th><th style="padding:1rem;">Дії</th></tr></thead>
+                        <tbody>
+                            <tr style="border-bottom: 1px solid var(--border);"><td style="padding:1rem;">1</td><td style="padding:1rem;">S.T.A.L.K.E.R. 2</td><td style="padding:1rem;"><button class="btn btn-small">Ред.</button> <button class="btn btn-small btn-danger">Видалити</button></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-content">
+            <div class="logo" style="justify-content: center; margin-bottom: 1rem;" onclick="showPage('home')">GAMERATING</div>
+            <p style="color: var(--text-muted);">Професійні огляди ігор</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-telegram"></i></a>
+            </div>
+            <p style="color: #64748b; margin-top: 2rem;">© 2026 GameRating. Всі права захищено.</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- Navigation ---
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById(pageId + '-page');
+            if (target) {
+                target.classList.add('active');
+                window.scrollTo(0, 0);
+            }
+        }
+
+        function showAdminSection(sectionId) {
+            document.getElementById('admin-dashboard').style.display = 'none';
+            document.getElementById('admin-games').style.display = 'none';
+            const sec = document.getElementById('admin-' + sectionId);
+            if (sec) sec.style.display = 'block';
+        }
+
+        // --- Slider ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.slider-dot');
+
+        function changeSlide(index) {
+            slides.forEach(s => s.classList.remove('active'));
+            dots.forEach(d => d.classList.remove('active'));
+            currentSlide = index;
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+
+        setInterval(() => changeSlide((currentSlide + 1) % slides.length), 5000);
+
+        // --- Calendar ---
+        const months = ['Січень','Лютий','Березень','Квітень','Травень','Червень','Липень','Серпень','Вересень','Жовтень','Листопад','Грудень'];
+        let curM = new Date().getMonth();
+        let curY = new Date().getFullYear();
+
+        function renderCalendar() {
+            const cal = document.getElementById('calendar');
+            if(!cal) return;
+            cal.innerHTML = '';
+            document.getElementById('current-month').textContent = months[curM] + ' ' + curY;
+            ['Пн','Вт','Ср','Чт','Пт','Сб','Нд'].forEach(d => {
+                cal.innerHTML += `<div class="calendar-day-name">${d}</div>`;
+            });
+            const f = new Date(curY, curM, 1).getDay();
+            const offset = f === 0 ? 6 : f - 1;
+            const days = new Date(curY, curM+1, 0).getDate();
+            for(let i=0; i<offset; i++) cal.appendChild(document.createElement('div'));
+            for(let d=1; d<=days; d++){
+                cal.innerHTML += `<div class="calendar-day ${d === new Date().getDate() && curM === new Date().getMonth() ? 'active' : ''}">${d}</div>`;
+            }
+        }
+        function changeMonth(delta) { curM += delta; if(curM>11){curM=0; curY++;} if(curM<0){curM=11; curY--;} renderCalendar(); }
+
+        // --- Init ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCalendar();
+            new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('animate'); })).observe(document.querySelectorAll('.game-card, .feature-card'));
+        });
+
+        function addGame(e) {
+            e.preventDefault();
+            alert('Гру додано (Демо)!');
+        }
+    </script>
+</body>
+</html>
